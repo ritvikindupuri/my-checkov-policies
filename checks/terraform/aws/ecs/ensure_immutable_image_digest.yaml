@@ -1,0 +1,34 @@
+# Intentionally enforces that every container in container_definitions pins an immutable SHA256
+# image digest (@sha256:<64-hex-chars>) rather than mutable tags such as :latest or :v1.
+# Checkov has no built-in rule requiring digest pinning on aws_ecs_task_definition; pairing this
+# with ECR tag immutability (CKV_XM_AWS_ECR_41) ensures end-to-end image provenance from
+# registry to container runtime, even in multi-container task definitions.
+#
+# Note on unresolved dynamic variables:
+# In Checkov's directory runner (HCL), if container_definitions references dynamic variables
+# without default values or tfvars supplied, Checkov cannot resolve the expression and silently
+# drops the resource from the scan report rather than flagging it.
+# To ensure enforcement when using dynamic variables, run Checkov against the compiled Terraform
+# execution plan (tfplan.json), where Terraform resolves all variables and provider defaults.
+metadata:
+  name: "Ensure ECS task definition container images pin immutable SHA256 digests"
+  id: "CKV_XM_AWS_ECS_7"
+  category: "SUPPLY_CHAIN"
+  severity: "HIGH"
+  guideline: "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html#container_definitions"
+scope:
+  provider: terraform
+definition:
+  and:
+    - cond_type: attribute
+      resource_types:
+        - aws_ecs_task_definition
+      attribute: container_definitions
+      operator: exists
+    - not:
+        - cond_type: attribute
+          resource_types:
+            - aws_ecs_task_definition
+          attribute: container_definitions.*.image
+          operator: not_regex_match
+          value: "^.+@sha256:[0-9a-f]{64}$"

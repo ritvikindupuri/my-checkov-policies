@@ -1,0 +1,37 @@
+# Passes: public HTTPS on 443 does not overlap container control-plane ports
+resource "aws_vpc_security_group_ingress_rule" "pass_public_https" {
+  security_group_id = "sg-0123456789abcdef0"
+  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = 443
+  to_port           = 443
+  ip_protocol       = "tcp"
+}
+
+# Passes: Docker daemon port 2376 restricted to internal RFC1918 CIDR
+resource "aws_vpc_security_group_ingress_rule" "pass_private_docker_tls" {
+  security_group_id = "sg-0123456789abcdef0"
+  cidr_ipv4         = "10.0.0.0/8"
+  from_port         = 2376
+  to_port           = 2376
+  ip_protocol       = "tcp"
+}
+
+# Passes: Kubelet ingress from another security group rather than 0.0.0.0/0
+resource "aws_security_group_rule" "pass_source_sg_kubelet" {
+  security_group_id        = "sg-0123456789abcdef0"
+  type                     = "ingress"
+  source_security_group_id = "sg-fedcba9876543210f"
+  from_port                = 10250
+  to_port                  = 10250
+  protocol                 = "tcp"
+}
+
+# Passes: egress rule is ignored even on sensitive ports
+resource "aws_security_group_rule" "pass_egress_rule" {
+  security_group_id = "sg-0123456789abcdef0"
+  type              = "egress"
+  cidr_blocks       = ["0.0.0.0/0"]
+  from_port         = 6443
+  to_port           = 6443
+  protocol          = "tcp"
+}
