@@ -40,10 +40,17 @@ class TestEnsureSecretsCmkEncryption:
 
     def test_cluster_non_compliant_cases_fail(self):
         results = _scan_by_resource(RESOURCES_DIR / "fail", self.CHECK_ID)
-        assert len(results) == 2
+        assert len(results) == 4
         assert CheckResult.PASSED not in results.values()
         assert results["aws_eks_cluster.fail_missing_config"] == CheckResult.FAILED
         assert results["aws_eks_cluster.fail_empty_key"] == CheckResult.FAILED
+        assert results["aws_eks_cluster.fail_resources_not_secrets"] == CheckResult.FAILED
+        assert results["aws_eks_cluster.fail_aws_managed_alias"] == CheckResult.FAILED
+
+    def test_cluster_missing_provider_block_fails(self):
+        # Covers encryption_config.provider.key_arn exists when encryption_config omits provider{}
+        results = _scan_by_resource(RESOURCES_DIR / "fail_missing_provider", self.CHECK_ID)
+        assert results == {"aws_eks_cluster.fail_missing_provider_block": CheckResult.FAILED}
 
     def test_cluster_with_cmk_secrets_passes_plan(self):
         results = _scan_plan_by_resource(RESOURCES_DIR / "pass" / "tfplan.json", self.CHECK_ID)
@@ -51,10 +58,12 @@ class TestEnsureSecretsCmkEncryption:
 
     def test_cluster_non_compliant_cases_fail_plan(self):
         results = _scan_plan_by_resource(RESOURCES_DIR / "fail" / "tfplan.json", self.CHECK_ID)
-        assert len(results) == 2
+        assert len(results) == 4
         assert CheckResult.PASSED not in results.values()
         assert results["aws_eks_cluster.fail_missing_config"] == CheckResult.FAILED
         assert results["aws_eks_cluster.fail_empty_key"] == CheckResult.FAILED
+        assert results["aws_eks_cluster.fail_resources_not_secrets"] == CheckResult.FAILED
+        assert results["aws_eks_cluster.fail_aws_managed_alias"] == CheckResult.FAILED
 
     def test_cluster_inside_module_passes(self):
         results = _scan_by_resource(RESOURCES_DIR / "module", self.CHECK_ID)
