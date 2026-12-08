@@ -34,3 +34,32 @@ resource "aws_security_group_rule" "fail_sgr_etcd" {
   to_port           = 2380
   protocol          = "tcp"
 }
+
+# Fails: boundary test confirming /7 supernet is rejected (catches split-CIDR bypass)
+resource "aws_vpc_security_group_ingress_rule" "fail_boundary_slash_7" {
+  security_group_id = "sg-0123456789abcdef0"
+  cidr_ipv4         = "128.0.0.0/7"
+  from_port         = 2376
+  to_port           = 2376
+  ip_protocol       = "tcp"
+}
+
+# Fails: split-internet CIDR on aws_security_group_rule
+resource "aws_security_group_rule" "fail_sgr_split_cidr" {
+  security_group_id = "sg-0123456789abcdef0"
+  type              = "ingress"
+  cidr_blocks       = ["0.0.0.0/1", "128.0.0.0/1"]
+  from_port         = 6443
+  to_port           = 6443
+  protocol          = "tcp"
+}
+
+# Fails: protocol = "-1" (all traffic/ports) with from_port/to_port = 0 exposed to 0.0.0.0/0
+resource "aws_security_group_rule" "fail_sgr_all_protocols" {
+  security_group_id = "sg-0123456789abcdef0"
+  type              = "ingress"
+  cidr_blocks       = ["0.0.0.0/0"]
+  from_port         = 0
+  to_port           = 0
+  protocol          = "-1"
+}

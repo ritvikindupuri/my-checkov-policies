@@ -71,3 +71,7 @@ class TestDenyPrivilegedAndHostNetwork:
     def test_non_ecs_resources_ignored(self):
         results = _scan_by_resource(RESOURCES_DIR / "non_ecs", self.CHECK_ID)
         assert results == {}
+
+    def test_unresolved_variable_drops_from_directory_scan(self):
+        results = _scan_by_resource(RESOURCES_DIR / "unresolved_var", self.CHECK_ID)
+        assert results == {}

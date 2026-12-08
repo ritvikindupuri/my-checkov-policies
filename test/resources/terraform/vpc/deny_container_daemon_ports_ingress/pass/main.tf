@@ -35,3 +35,12 @@ resource "aws_security_group_rule" "pass_egress_rule" {
   to_port           = 6443
   protocol          = "tcp"
 }
+
+# Passes: boundary test confirming /8 CIDR is accepted while /0 through /7 are rejected
+resource "aws_vpc_security_group_ingress_rule" "pass_boundary_slash_8" {
+  security_group_id = "sg-0123456789abcdef0"
+  cidr_ipv4         = "10.0.0.0/8"
+  from_port         = 6443
+  to_port           = 6443
+  ip_protocol       = "tcp"
+}
