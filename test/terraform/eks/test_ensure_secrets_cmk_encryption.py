@@ -86,3 +86,8 @@ class TestEnsureSecretsCmkEncryption:
         # Confirms check does not inadvertently evaluate non-EKS resources if resource_types is modified
         results = _scan_by_resource(RESOURCES_DIR / "non_eks", self.CHECK_ID)
         assert results == {}
+
+    def test_unresolved_variable_drops_from_directory_scan(self):
+        # Unresolved variable without default must never fail open as PASSED
+        results = _scan_by_resource(RESOURCES_DIR / "unresolved_var", self.CHECK_ID)
+        assert results == {}
