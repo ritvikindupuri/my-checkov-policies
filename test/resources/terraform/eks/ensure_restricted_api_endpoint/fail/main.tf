@@ -37,3 +37,18 @@ resource "aws_eks_cluster" "fail_includes_0_0_0_0" {
     ]
   }
 }
+
+# Fails: full internet expressed as two /1 halves bypassing literal 0.0.0.0/0 match
+resource "aws_eks_cluster" "fail_split_halves" {
+  name     = "fail-split-internet-halves"
+  role_arn = "arn:aws:iam::123456789012:role/eks-role"
+
+  vpc_config {
+    subnet_ids             = ["subnet-12345678", "subnet-87654321"]
+    endpoint_public_access = true
+    public_access_cidrs    = [
+      "0.0.0.0/1",
+      "128.0.0.0/1"
+    ]
+  }
+}

@@ -1,10 +1,12 @@
-# Intentionally requires vpc_config.endpoint_public_access = false, or vpc_config.public_access_cidrs to not include 0.0.0.0/0.
-# Clusters exposing the Kubernetes API endpoint publicly to 0.0.0.0/0 are rejected.
+# Intentionally requires vpc_config.endpoint_public_access = false, OR vpc_config.public_access_cidrs
+# to be non-empty and exclude 0.0.0.0/0 as well as overly broad CIDR supernets (/0 through /7,
+# including split-internet halves such as ["0.0.0.0/1", "128.0.0.0/1"] and ::/0).
+# Clusters exposing the Kubernetes API endpoint publicly to the internet are rejected.
 #
 # Note on unresolved dynamic variables:
 # In Checkov's directory runner (HCL), if endpoint_public_access = var.something where the variable has
 # no default value or tfvars supplied, Checkov cannot resolve the expression and silently drops
-# the resource from the scan report rather than flagging it.
+# the resource from the scan report rather than flagging it (verified via unresolved_var tests).
 # To ensure enforcement when using dynamic variables, run Checkov against the compiled Terraform
 # execution plan (tfplan.json), where Terraform resolves all variables and provider defaults.
 metadata:
@@ -28,10 +30,16 @@ definition:
           resource_types:
             - aws_eks_cluster
           attribute: vpc_config.public_access_cidrs
-          operator: not_contains
-          value: "0.0.0.0/0"
+          operator: exists
         - cond_type: attribute
           resource_types:
             - aws_eks_cluster
           attribute: vpc_config.public_access_cidrs
-          operator: exists
+          operator: is_not_empty
+        - not:
+            - cond_type: attribute
+              resource_types:
+                - aws_eks_cluster
+              attribute: vpc_config.public_access_cidrs.*
+              operator: regex_match
+              value: "^.*/[0-7]$"

@@ -3,11 +3,10 @@
 # required log streams are rejected.
 #
 # Note on unresolved dynamic variables:
-# In Checkov's directory runner (HCL), if enabled_cluster_log_types = var.something where the variable has
-# no default value or tfvars supplied, Checkov cannot resolve the expression and silently drops
-# the resource from the scan report rather than flagging it.
-# To ensure enforcement when using dynamic variables, run Checkov against the compiled Terraform
-# execution plan (tfplan.json), where Terraform resolves all variables and provider defaults.
+# In Checkov's directory runner (HCL), if enabled_cluster_log_types = var.something where the variable
+# has no default value or tfvars supplied, Checkov evaluates the unresolved list reference against
+# the required string values ("api", "audit", "authenticator") and reports the cluster as FAILED
+# (fail-closed). Run Checkov against tfplan.json so Terraform resolves valid variable values first.
 metadata:
   name: "Ensure EKS control plane logging includes api, audit, and authenticator"
   id: "CKV_XM_AWS_EKS_5"

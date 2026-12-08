@@ -9,26 +9,6 @@ CHECKS_DIR = Path(__file__).parents[3] / "checks"
 RESOURCES_DIR = Path(__file__).parents[2] / "resources" / "terraform" / "eks" / "ensure_control_plane_logging"
 
 
-def _scan(tf_dir: Path, check_id: str) -> list[CheckResult]:
-    runner = Runner()
-    report = runner.run(
-        root_folder=str(tf_dir),
-        external_checks_dir=[str(CHECKS_DIR)],
-        runner_filter=RunnerFilter(checks=[check_id]),
-    )
-    return [r.check_result["result"] for r in report.passed_checks + report.failed_checks]
-
-
-def _scan_plan(plan_file: Path, check_id: str) -> list[CheckResult]:
-    runner = TFPlanRunner()
-    report = runner.run(
-        files=[str(plan_file)],
-        external_checks_dir=[str(CHECKS_DIR)],
-        runner_filter=RunnerFilter(checks=[check_id]),
-    )
-    return [r.check_result["result"] for r in report.passed_checks + report.failed_checks]
-
-
 def _scan_by_resource(tf_dir: Path, check_id: str) -> dict[str, CheckResult]:
     runner = Runner()
     report = runner.run(
