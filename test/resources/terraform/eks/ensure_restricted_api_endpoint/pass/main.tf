@@ -23,3 +23,15 @@ resource "aws_eks_cluster" "pass_restricted_cidrs" {
     ]
   }
 }
+
+# Passes: boundary test confirming /8 is accepted while /0 through /7 are rejected
+resource "aws_eks_cluster" "pass_boundary_slash_8" {
+  name     = "pass-boundary-slash-8"
+  role_arn = "arn:aws:iam::123456789012:role/eks-role"
+
+  vpc_config {
+    subnet_ids             = ["subnet-12345678", "subnet-87654321"]
+    endpoint_public_access = true
+    public_access_cidrs    = ["10.0.0.0/8"]
+  }
+}

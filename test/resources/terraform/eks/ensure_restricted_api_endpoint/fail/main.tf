@@ -52,3 +52,15 @@ resource "aws_eks_cluster" "fail_split_halves" {
     ]
   }
 }
+
+# Fails: boundary test confirming /7 supernet is rejected
+resource "aws_eks_cluster" "fail_boundary_slash_7" {
+  name     = "fail-boundary-slash-7"
+  role_arn = "arn:aws:iam::123456789012:role/eks-role"
+
+  vpc_config {
+    subnet_ids             = ["subnet-12345678", "subnet-87654321"]
+    endpoint_public_access = true
+    public_access_cidrs    = ["128.0.0.0/7"]
+  }
+}

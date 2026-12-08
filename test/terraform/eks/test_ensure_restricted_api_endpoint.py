@@ -36,33 +36,37 @@ class TestEnsureRestrictedApiEndpoint:
 
     def test_cluster_with_restricted_endpoint_passes(self):
         results = _scan_by_resource(RESOURCES_DIR / "pass", self.CHECK_ID)
-        assert len(results) == 2
+        assert len(results) == 3
         assert results["aws_eks_cluster.pass_private_only"] == CheckResult.PASSED
         assert results["aws_eks_cluster.pass_restricted_cidrs"] == CheckResult.PASSED
+        assert results["aws_eks_cluster.pass_boundary_slash_8"] == CheckResult.PASSED
 
     def test_cluster_non_compliant_cases_fail(self):
         results = _scan_by_resource(RESOURCES_DIR / "fail", self.CHECK_ID)
-        assert len(results) == 4
+        assert len(results) == 5
         assert CheckResult.PASSED not in results.values()
         assert results["aws_eks_cluster.fail_default_public"] == CheckResult.FAILED
         assert results["aws_eks_cluster.fail_explicit_0_0_0_0"] == CheckResult.FAILED
         assert results["aws_eks_cluster.fail_includes_0_0_0_0"] == CheckResult.FAILED
         assert results["aws_eks_cluster.fail_split_halves"] == CheckResult.FAILED
+        assert results["aws_eks_cluster.fail_boundary_slash_7"] == CheckResult.FAILED
 
     def test_cluster_with_restricted_endpoint_passes_plan(self):
         results = _scan_plan_by_resource(RESOURCES_DIR / "pass" / "tfplan.json", self.CHECK_ID)
-        assert len(results) == 2
+        assert len(results) == 3
         assert results["aws_eks_cluster.pass_private_only"] == CheckResult.PASSED
         assert results["aws_eks_cluster.pass_restricted_cidrs"] == CheckResult.PASSED
+        assert results["aws_eks_cluster.pass_boundary_slash_8"] == CheckResult.PASSED
 
     def test_cluster_non_compliant_cases_fail_plan(self):
         results = _scan_plan_by_resource(RESOURCES_DIR / "fail" / "tfplan.json", self.CHECK_ID)
-        assert len(results) == 4
+        assert len(results) == 5
         assert CheckResult.PASSED not in results.values()
         assert results["aws_eks_cluster.fail_default_public"] == CheckResult.FAILED
         assert results["aws_eks_cluster.fail_explicit_0_0_0_0"] == CheckResult.FAILED
         assert results["aws_eks_cluster.fail_includes_0_0_0_0"] == CheckResult.FAILED
         assert results["aws_eks_cluster.fail_split_halves"] == CheckResult.FAILED
+        assert results["aws_eks_cluster.fail_boundary_slash_7"] == CheckResult.FAILED
 
     def test_cluster_inside_module_passes(self):
         results = _scan_by_resource(RESOURCES_DIR / "module", self.CHECK_ID)
