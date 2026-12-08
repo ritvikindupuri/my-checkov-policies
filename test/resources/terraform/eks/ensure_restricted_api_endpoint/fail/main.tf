@@ -64,3 +64,15 @@ resource "aws_eks_cluster" "fail_boundary_slash_7" {
     public_access_cidrs    = ["128.0.0.0/7"]
   }
 }
+
+# Fails: empty public_access_cidrs list (pins is_not_empty condition)
+resource "aws_eks_cluster" "fail_empty_cidr_list" {
+  name     = "fail-empty-cidr-list"
+  role_arn = "arn:aws:iam::123456789012:role/eks-role"
+
+  vpc_config {
+    subnet_ids             = ["subnet-12345678", "subnet-87654321"]
+    endpoint_public_access = true
+    public_access_cidrs    = []
+  }
+}

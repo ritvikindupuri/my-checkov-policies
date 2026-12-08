@@ -42,11 +42,13 @@ class TestEnsureControlPlaneLogging:
 
     def test_cluster_non_compliant_cases_fail(self):
         results = _scan_by_resource(RESOURCES_DIR / "fail", self.CHECK_ID)
-        assert len(results) == 3
+        assert len(results) == 5
         assert CheckResult.PASSED not in results.values()
         assert results["aws_eks_cluster.fail_missing_all"] == CheckResult.FAILED
         assert results["aws_eks_cluster.fail_partial"] == CheckResult.FAILED
         assert results["aws_eks_cluster.fail_empty"] == CheckResult.FAILED
+        assert results["aws_eks_cluster.fail_missing_api"] == CheckResult.FAILED
+        assert results["aws_eks_cluster.fail_missing_audit"] == CheckResult.FAILED
 
     def test_cluster_with_control_plane_logging_passes_plan(self):
         results = _scan_plan_by_resource(RESOURCES_DIR / "pass" / "tfplan.json", self.CHECK_ID)
@@ -56,11 +58,13 @@ class TestEnsureControlPlaneLogging:
 
     def test_cluster_non_compliant_cases_fail_plan(self):
         results = _scan_plan_by_resource(RESOURCES_DIR / "fail" / "tfplan.json", self.CHECK_ID)
-        assert len(results) == 3
+        assert len(results) == 5
         assert CheckResult.PASSED not in results.values()
         assert results["aws_eks_cluster.fail_missing_all"] == CheckResult.FAILED
         assert results["aws_eks_cluster.fail_partial"] == CheckResult.FAILED
         assert results["aws_eks_cluster.fail_empty"] == CheckResult.FAILED
+        assert results["aws_eks_cluster.fail_missing_api"] == CheckResult.FAILED
+        assert results["aws_eks_cluster.fail_missing_audit"] == CheckResult.FAILED
 
     def test_cluster_inside_module_passes(self):
         results = _scan_by_resource(RESOURCES_DIR / "module", self.CHECK_ID)

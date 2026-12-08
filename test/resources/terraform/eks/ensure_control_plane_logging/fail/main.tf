@@ -43,3 +43,27 @@ resource "aws_eks_cluster" "fail_empty" {
     ]
   }
 }
+
+# Fails: missing required "api" log stream
+resource "aws_eks_cluster" "fail_missing_api" {
+  name     = "fail-missing-api-logging"
+  role_arn = "arn:aws:iam::123456789012:role/eks-role"
+
+  enabled_cluster_log_types = ["audit", "authenticator"]
+
+  vpc_config {
+    subnet_ids = ["subnet-12345678", "subnet-87654321"]
+  }
+}
+
+# Fails: missing required "audit" log stream
+resource "aws_eks_cluster" "fail_missing_audit" {
+  name     = "fail-missing-audit-logging"
+  role_arn = "arn:aws:iam::123456789012:role/eks-role"
+
+  enabled_cluster_log_types = ["api", "authenticator"]
+
+  vpc_config {
+    subnet_ids = ["subnet-12345678", "subnet-87654321"]
+  }
+}
