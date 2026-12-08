@@ -40,12 +40,13 @@ class TestEnsureRootVolumeCmkEncryption:
 
     def test_instance_non_compliant_cases_fail(self):
         results = _scan_by_resource(RESOURCES_DIR / "fail", self.CHECK_ID)
-        assert len(results) == 4
+        assert len(results) == 5
         assert CheckResult.PASSED not in results.values()
         assert results["aws_instance.fail_missing_root_block"] == CheckResult.FAILED
         assert results["aws_instance.fail_aws_managed_key"] == CheckResult.FAILED
         assert results["aws_instance.fail_unencrypted"] == CheckResult.FAILED
         assert results["aws_instance.fail_empty_key"] == CheckResult.FAILED
+        assert results["aws_instance.fail_aws_managed_alias"] == CheckResult.FAILED
 
     def test_instance_with_cmk_root_volume_passes_plan(self):
         results = _scan_plan_by_resource(RESOURCES_DIR / "pass" / "tfplan.json", self.CHECK_ID)
@@ -53,12 +54,13 @@ class TestEnsureRootVolumeCmkEncryption:
 
     def test_instance_non_compliant_cases_fail_plan(self):
         results = _scan_plan_by_resource(RESOURCES_DIR / "fail" / "tfplan.json", self.CHECK_ID)
-        assert len(results) == 4
+        assert len(results) == 5
         assert CheckResult.PASSED not in results.values()
         assert results["aws_instance.fail_missing_root_block"] == CheckResult.FAILED
         assert results["aws_instance.fail_aws_managed_key"] == CheckResult.FAILED
         assert results["aws_instance.fail_unencrypted"] == CheckResult.FAILED
         assert results["aws_instance.fail_empty_key"] == CheckResult.FAILED
+        assert results["aws_instance.fail_aws_managed_alias"] == CheckResult.FAILED
 
     def test_instance_inside_module_passes(self):
         results = _scan_by_resource(RESOURCES_DIR / "module", self.CHECK_ID)

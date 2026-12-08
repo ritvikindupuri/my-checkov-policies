@@ -4,10 +4,10 @@
 #
 # Note on unresolved dynamic variables:
 # In Checkov's directory runner (HCL), if key_name = var.something where the variable has no default
-# value or tfvars supplied, Checkov cannot resolve the expression and silently evaluates or drops
-# the attribute from the scan report.
-# To ensure enforcement when using dynamic variables, run Checkov against the compiled Terraform
-# execution plan (tfplan.json), where Terraform resolves all variables and provider defaults.
+# value or tfvars supplied, Checkov evaluates the unresolved placeholder as non-empty and reports
+# the instance as FAILED (fail-closed, pinned by test_unresolved_variable_fails_directory_scan).
+# Run Checkov against tfplan.json when using dynamic variables so Terraform resolves empty/null
+# key_name values prior to evaluation.
 metadata:
   name: "Ensure EC2 instances and launch templates do not attach static SSH key pairs"
   id: "CKV_XM_AWS_EC2_62"

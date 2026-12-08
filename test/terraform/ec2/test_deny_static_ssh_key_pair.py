@@ -71,3 +71,7 @@ class TestDenyStaticSshKeyPair:
     def test_non_ec2_resources_ignored(self):
         results = _scan_by_resource(RESOURCES_DIR / "non_ec2", self.CHECK_ID)
         assert results == {}
+
+    def test_unresolved_variable_fails_directory_scan(self):
+        results = _scan_by_resource(RESOURCES_DIR / "unresolved_var", self.CHECK_ID)
+        assert results == {"aws_instance.unresolved_var_instance": CheckResult.FAILED}
