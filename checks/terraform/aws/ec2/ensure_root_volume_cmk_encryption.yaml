@@ -1,18 +1,24 @@
 # Intentionally requires root_block_device.encrypted = true AND root_block_device.kms_key_id
 # configured with a customer managed KMS key ARN (matching ^arn:aws(-[a-z-]+)?:kms: and
 # excluding AWS-managed :alias/aws/ references such as alias/aws/ebs).
-# Matching a KMS ARN regex prevents empty strings and unresolved "var.*" placeholders from
-# silently passing HCL directory scans, while rejecting AWS-managed aws/ebs defaults allowed
-# by built-in CKV_AWS_8 (and missed on inline root_block_device blocks by CKV_AWS_189).
+# The KMS ARN regex rejects empty strings and non-ARN forms: a bare key ID or bare alias
+# fails by design — callers must provide the full key ARN. It also rejects AWS-managed
+# :alias/aws/ ARNs allowed by built-in CKV_AWS_8 (and missed inline on root_block_device
+# by CKV_AWS_189).
 #
-# Note on unresolved dynamic variables:
-# In Checkov's directory runner (HCL), if root_block_device.kms_key_id = var.something where the
-# variable has no default value or tfvars supplied, Checkov cannot resolve the expression and
-# silently drops the resource from the scan report rather than passing it open.
-# Run Checkov against the compiled Terraform execution plan (tfplan.json) when using dynamic
-# variables so Terraform resolves the real KMS key ARN prior to evaluation.
+# Scope note: evaluates root_block_device on aws_instance and aws_spot_instance_request only.
+# Non-root ebs_block_device blocks and aws_launch_template block_device_mappings.ebs blocks are
+# outside this rule's scope (tracked as follow-up work). Likewise, an aws_instance inheriting
+# storage from a referenced launch_template has no inline root_block_device and fails in HCL.
+#
+# Note on unresolved variables and resource references:
+# In Checkov's directory runner (HCL), unresolved var.* values and resource attribute references
+# (such as kms_key_id = aws_kms_key.ebs.arn) cannot be evaluated statically before graph rendering
+# and silently drop the resource from the scan report rather than reaching the regex check.
+# EC2_61 therefore requires tfplan.json for any non-literal kms_key_id so Terraform resolves the
+# real KMS key ARN prior to evaluation.
 metadata:
-  name: "Ensure EC2 instance root volumes are encrypted using a customer managed KMS key"
+  name: "Ensure EC2 root volumes are encrypted using a customer managed KMS key ARN"
   id: "CKV_XM_AWS_EC2_61"
   category: "ENCRYPTION"
   severity: "MEDIUM"
@@ -24,23 +30,27 @@ definition:
     - cond_type: attribute
       resource_types:
         - aws_instance
+        - aws_spot_instance_request
       attribute: root_block_device.encrypted
       operator: equals
       value: true
     - cond_type: attribute
       resource_types:
         - aws_instance
+        - aws_spot_instance_request
       attribute: root_block_device.kms_key_id
       operator: exists
     - cond_type: attribute
       resource_types:
         - aws_instance
+        - aws_spot_instance_request
       attribute: root_block_device.kms_key_id
       operator: regex_match
       value: "^arn:aws(-[a-z-]+)?:kms:"
     - cond_type: attribute
       resource_types:
         - aws_instance
+        - aws_spot_instance_request
       attribute: root_block_device.kms_key_id
       operator: not_contains
       value: ":alias/aws/"

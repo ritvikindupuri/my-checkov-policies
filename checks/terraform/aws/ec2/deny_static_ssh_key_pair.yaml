@@ -1,6 +1,6 @@
-# Intentionally prohibits static SSH key pairs (key_name) on EC2 instances and launch templates
-# to enforce zero-trust, IAM-authenticated, CloudTrail-audited access via AWS Systems Manager
-# Session Manager instead of long-lived unmanaged .pem keys.
+# Intentionally prohibits static SSH key pairs (key_name) on EC2 instances, spot instance
+# requests, launch templates, and launch configurations to enforce zero-trust, IAM-authenticated,
+# CloudTrail-audited access via AWS Systems Manager Session Manager instead of unmanaged .pem keys.
 #
 # Note on unresolved dynamic variables:
 # In Checkov's directory runner (HCL), if key_name = var.something where the variable has no default
@@ -9,7 +9,7 @@
 # Run Checkov against tfplan.json when using dynamic variables so Terraform resolves empty/null
 # key_name values prior to evaluation.
 metadata:
-  name: "Ensure EC2 instances and launch templates do not attach static SSH key pairs"
+  name: "Ensure EC2 compute resources do not attach static SSH key pairs"
   id: "CKV_XM_AWS_EC2_62"
   category: "GENERAL_SECURITY"
   severity: "MEDIUM"
@@ -21,13 +21,17 @@ definition:
     - cond_type: attribute
       resource_types:
         - aws_instance
+        - aws_spot_instance_request
         - aws_launch_template
+        - aws_launch_configuration
       attribute: key_name
       operator: not_exists
     - cond_type: attribute
       resource_types:
         - aws_instance
+        - aws_spot_instance_request
         - aws_launch_template
+        - aws_launch_configuration
       attribute: key_name
       operator: equals
       value: ""

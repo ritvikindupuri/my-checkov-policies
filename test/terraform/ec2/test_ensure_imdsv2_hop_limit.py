@@ -30,43 +30,57 @@ def _scan_plan_by_resource(plan_file: Path, check_id: str) -> dict[str, CheckRes
 
 
 class TestEnsureImdsv2HopLimit:
-    """CKV_XM_AWS_EC2_6 — EC2 instances and launch templates must disable IMDS or enforce IMDSv2 with hop limit 1."""
+    """CKV_XM_AWS_EC2_6 — EC2 compute resources must disable IMDS or enforce IMDSv2 with explicit hop limit 1."""
 
     CHECK_ID = "CKV_XM_AWS_EC2_6"
 
     def test_compliant_metadata_options_pass(self):
         results = _scan_by_resource(RESOURCES_DIR / "pass", self.CHECK_ID)
-        assert len(results) == 3
+        assert len(results) == 6
         assert results["aws_instance.pass_imdsv2_hop1"] == CheckResult.PASSED
         assert results["aws_instance.pass_imds_disabled"] == CheckResult.PASSED
         assert results["aws_launch_template.pass_lt_imdsv2_hop1"] == CheckResult.PASSED
+        assert results["aws_launch_template.pass_lt_imds_disabled"] == CheckResult.PASSED
+        assert results["aws_spot_instance_request.pass_spot_imdsv2_hop1"] == CheckResult.PASSED
+        assert results["aws_launch_configuration.pass_lc_imdsv2_hop1"] == CheckResult.PASSED
 
     def test_non_compliant_metadata_options_fail(self):
         results = _scan_by_resource(RESOURCES_DIR / "fail", self.CHECK_ID)
-        assert len(results) == 5
+        assert len(results) == 9
         assert CheckResult.PASSED not in results.values()
         assert results["aws_instance.fail_missing_metadata_options"] == CheckResult.FAILED
         assert results["aws_instance.fail_hop_limit_2"] == CheckResult.FAILED
         assert results["aws_instance.fail_imdsv1_optional"] == CheckResult.FAILED
         assert results["aws_launch_template.fail_lt_missing_metadata"] == CheckResult.FAILED
         assert results["aws_launch_template.fail_lt_hop_limit_2"] == CheckResult.FAILED
+        assert results["aws_instance.fail_tokens_required_no_hop"] == CheckResult.FAILED
+        assert results["aws_instance.fail_hop1_no_tokens"] == CheckResult.FAILED
+        assert results["aws_spot_instance_request.fail_spot_missing_metadata"] == CheckResult.FAILED
+        assert results["aws_launch_configuration.fail_lc_imdsv1_optional"] == CheckResult.FAILED
 
     def test_compliant_metadata_options_pass_plan(self):
         results = _scan_plan_by_resource(RESOURCES_DIR / "pass" / "tfplan.json", self.CHECK_ID)
-        assert len(results) == 3
+        assert len(results) == 6
         assert results["aws_instance.pass_imdsv2_hop1"] == CheckResult.PASSED
         assert results["aws_instance.pass_imds_disabled"] == CheckResult.PASSED
         assert results["aws_launch_template.pass_lt_imdsv2_hop1"] == CheckResult.PASSED
+        assert results["aws_launch_template.pass_lt_imds_disabled"] == CheckResult.PASSED
+        assert results["aws_spot_instance_request.pass_spot_imdsv2_hop1"] == CheckResult.PASSED
+        assert results["aws_launch_configuration.pass_lc_imdsv2_hop1"] == CheckResult.PASSED
 
     def test_non_compliant_metadata_options_fail_plan(self):
         results = _scan_plan_by_resource(RESOURCES_DIR / "fail" / "tfplan.json", self.CHECK_ID)
-        assert len(results) == 5
+        assert len(results) == 9
         assert CheckResult.PASSED not in results.values()
         assert results["aws_instance.fail_missing_metadata_options"] == CheckResult.FAILED
         assert results["aws_instance.fail_hop_limit_2"] == CheckResult.FAILED
         assert results["aws_instance.fail_imdsv1_optional"] == CheckResult.FAILED
         assert results["aws_launch_template.fail_lt_missing_metadata"] == CheckResult.FAILED
         assert results["aws_launch_template.fail_lt_hop_limit_2"] == CheckResult.FAILED
+        assert results["aws_instance.fail_tokens_required_no_hop"] == CheckResult.FAILED
+        assert results["aws_instance.fail_hop1_no_tokens"] == CheckResult.FAILED
+        assert results["aws_spot_instance_request.fail_spot_missing_metadata"] == CheckResult.FAILED
+        assert results["aws_launch_configuration.fail_lc_imdsv1_optional"] == CheckResult.FAILED
 
     def test_instance_inside_module_passes(self):
         results = _scan_by_resource(RESOURCES_DIR / "module", self.CHECK_ID)

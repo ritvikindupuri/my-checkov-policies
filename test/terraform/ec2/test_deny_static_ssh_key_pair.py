@@ -30,37 +30,45 @@ def _scan_plan_by_resource(plan_file: Path, check_id: str) -> dict[str, CheckRes
 
 
 class TestDenyStaticSshKeyPair:
-    """CKV_XM_AWS_EC2_62 — EC2 instances and launch templates must not attach static SSH key pairs."""
+    """CKV_XM_AWS_EC2_62 — EC2 compute resources must not attach static SSH key pairs."""
 
     CHECK_ID = "CKV_XM_AWS_EC2_62"
 
     def test_instances_without_static_key_pass(self):
         results = _scan_by_resource(RESOURCES_DIR / "pass", self.CHECK_ID)
-        assert len(results) == 3
+        assert len(results) == 5
         assert results["aws_instance.pass_ssm_no_key"] == CheckResult.PASSED
         assert results["aws_instance.pass_empty_key"] == CheckResult.PASSED
         assert results["aws_launch_template.pass_lt_no_key"] == CheckResult.PASSED
+        assert results["aws_spot_instance_request.pass_spot_no_key"] == CheckResult.PASSED
+        assert results["aws_launch_configuration.pass_lc_no_key"] == CheckResult.PASSED
 
     def test_instances_with_static_key_fail(self):
         results = _scan_by_resource(RESOURCES_DIR / "fail", self.CHECK_ID)
-        assert len(results) == 2
+        assert len(results) == 4
         assert CheckResult.PASSED not in results.values()
         assert results["aws_instance.fail_static_key"] == CheckResult.FAILED
         assert results["aws_launch_template.fail_lt_static_key"] == CheckResult.FAILED
+        assert results["aws_spot_instance_request.fail_spot_static_key"] == CheckResult.FAILED
+        assert results["aws_launch_configuration.fail_lc_static_key"] == CheckResult.FAILED
 
     def test_instances_without_static_key_pass_plan(self):
         results = _scan_plan_by_resource(RESOURCES_DIR / "pass" / "tfplan.json", self.CHECK_ID)
-        assert len(results) == 3
+        assert len(results) == 5
         assert results["aws_instance.pass_ssm_no_key"] == CheckResult.PASSED
         assert results["aws_instance.pass_empty_key"] == CheckResult.PASSED
         assert results["aws_launch_template.pass_lt_no_key"] == CheckResult.PASSED
+        assert results["aws_spot_instance_request.pass_spot_no_key"] == CheckResult.PASSED
+        assert results["aws_launch_configuration.pass_lc_no_key"] == CheckResult.PASSED
 
     def test_instances_with_static_key_fail_plan(self):
         results = _scan_plan_by_resource(RESOURCES_DIR / "fail" / "tfplan.json", self.CHECK_ID)
-        assert len(results) == 2
+        assert len(results) == 4
         assert CheckResult.PASSED not in results.values()
         assert results["aws_instance.fail_static_key"] == CheckResult.FAILED
         assert results["aws_launch_template.fail_lt_static_key"] == CheckResult.FAILED
+        assert results["aws_spot_instance_request.fail_spot_static_key"] == CheckResult.FAILED
+        assert results["aws_launch_configuration.fail_lc_static_key"] == CheckResult.FAILED
 
     def test_instance_inside_module_passes(self):
         results = _scan_by_resource(RESOURCES_DIR / "module", self.CHECK_ID)

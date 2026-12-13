@@ -47,3 +47,43 @@ resource "aws_launch_template" "fail_lt_hop_limit_2" {
     http_put_response_hop_limit = 2
   }
 }
+
+# Fails: http_tokens = "required" with omitted hop limit (account default could be >= 2)
+resource "aws_instance" "fail_tokens_required_no_hop" {
+  ami           = "ami-0c55b159cbfafe1f0"
+  instance_type = "t3.micro"
+
+  metadata_options {
+    http_tokens = "required"
+  }
+}
+
+# Fails: hop limit 1 with http_tokens omitted (provider defaults to optional / IMDSv1 allowed)
+resource "aws_instance" "fail_hop1_no_tokens" {
+  ami           = "ami-0c55b159cbfafe1f0"
+  instance_type = "t3.micro"
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_put_response_hop_limit = 1
+  }
+}
+
+# Fails: spot instance request missing metadata_options
+resource "aws_spot_instance_request" "fail_spot_missing_metadata" {
+  ami           = "ami-0c55b159cbfafe1f0"
+  instance_type = "t3.micro"
+}
+
+# Fails: launch configuration with IMDSv1 optional
+resource "aws_launch_configuration" "fail_lc_imdsv1_optional" {
+  name_prefix   = "noncompliant-lc-"
+  image_id      = "ami-0c55b159cbfafe1f0"
+  instance_type = "t3.micro"
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "optional"
+    http_put_response_hop_limit = 1
+  }
+}

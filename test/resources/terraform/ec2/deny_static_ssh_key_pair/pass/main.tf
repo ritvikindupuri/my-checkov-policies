@@ -17,3 +17,16 @@ resource "aws_launch_template" "pass_lt_no_key" {
   image_id      = "ami-0c55b159cbfafe1f0"
   instance_type = "t3.micro"
 }
+
+# Passes: spot instance request without static SSH key pair
+resource "aws_spot_instance_request" "pass_spot_no_key" {
+  ami           = "ami-0c55b159cbfafe1f0"
+  instance_type = "t3.micro"
+}
+
+# Passes: launch configuration without static SSH key pair
+resource "aws_launch_configuration" "pass_lc_no_key" {
+  name_prefix   = "compliant-lc-nokey-"
+  image_id      = "ami-0c55b159cbfafe1f0"
+  instance_type = "t3.micro"
+}
