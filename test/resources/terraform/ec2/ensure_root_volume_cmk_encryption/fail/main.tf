@@ -88,3 +88,14 @@ resource "aws_instance" "fail_unencrypted_with_key" {
     kms_key_id = "arn:aws:kms:us-east-1:123456789012:key/12345678-1234-1234-1234-123456789012"
   }
 }
+
+# Fails: GovCloud AWS-managed alias/aws/ebs ARN must still be rejected
+resource "aws_instance" "fail_govcloud_aws_managed_alias" {
+  ami           = "ami-0c55b159cbfafe1f0"
+  instance_type = "t3.micro"
+
+  root_block_device {
+    encrypted  = true
+    kms_key_id = "arn:aws-us-gov:kms:us-gov-west-1:123456789012:alias/aws/ebs"
+  }
+}

@@ -19,7 +19,7 @@ metadata:
   id: "CKV_XM_AWS_EC2_6"
   category: "GENERAL_SECURITY"
   severity: "HIGH"
-  guideline: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html"
+  guideline: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-options.html"
 scope:
   provider: terraform
 definition:
