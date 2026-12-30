@@ -36,31 +36,44 @@ class TestEnsureImmutableImageDigest:
 
     def test_compliant_digest_tasks_pass(self):
         results = _scan_by_resource(RESOURCES_DIR / "pass", self.CHECK_ID)
-        assert len(results) == 2
+        assert len(results) == 3
         assert results["aws_ecs_task_definition.pass_single_digest"] == CheckResult.PASSED
         assert results["aws_ecs_task_definition.pass_multi_digest"] == CheckResult.PASSED
+        assert results["aws_ecs_task_definition.pass_tag_and_digest"] == CheckResult.PASSED
 
     def test_non_compliant_tags_fail(self):
         results = _scan_by_resource(RESOURCES_DIR / "fail", self.CHECK_ID)
-        assert len(results) == 3
+        assert len(results) == 6
         assert CheckResult.PASSED not in results.values()
         assert results["aws_ecs_task_definition.fail_latest_tag"] == CheckResult.FAILED
         assert results["aws_ecs_task_definition.fail_mutable_version_tag"] == CheckResult.FAILED
         assert results["aws_ecs_task_definition.fail_mixed_containers"] == CheckResult.FAILED
+        assert results["aws_ecs_task_definition.fail_short_digest"] == CheckResult.FAILED
+        assert results["aws_ecs_task_definition.fail_uppercase_digest"] == CheckResult.FAILED
+        assert results["aws_ecs_task_definition.fail_missing_repo_digest"] == CheckResult.FAILED
 
     def test_compliant_digest_tasks_pass_plan(self):
         results = _scan_plan_by_resource(RESOURCES_DIR / "pass" / "tfplan.json", self.CHECK_ID)
-        assert len(results) == 2
+        assert len(results) == 3
         assert results["aws_ecs_task_definition.pass_single_digest"] == CheckResult.PASSED
         assert results["aws_ecs_task_definition.pass_multi_digest"] == CheckResult.PASSED
+        assert results["aws_ecs_task_definition.pass_tag_and_digest"] == CheckResult.PASSED
 
     def test_non_compliant_tags_fail_plan(self):
         results = _scan_plan_by_resource(RESOURCES_DIR / "fail" / "tfplan.json", self.CHECK_ID)
-        assert len(results) == 3
+        assert len(results) == 6
         assert CheckResult.PASSED not in results.values()
         assert results["aws_ecs_task_definition.fail_latest_tag"] == CheckResult.FAILED
         assert results["aws_ecs_task_definition.fail_mutable_version_tag"] == CheckResult.FAILED
         assert results["aws_ecs_task_definition.fail_mixed_containers"] == CheckResult.FAILED
+        assert results["aws_ecs_task_definition.fail_short_digest"] == CheckResult.FAILED
+        assert results["aws_ecs_task_definition.fail_uppercase_digest"] == CheckResult.FAILED
+        assert results["aws_ecs_task_definition.fail_missing_repo_digest"] == CheckResult.FAILED
+
+    def test_missing_container_definitions_fails_hcl(self, tmp_path: Path):
+        (tmp_path / "main.tf").write_text('resource "aws_ecs_task_definition" "missing_containers" {\n  family = "broken"\n}\n')
+        results = _scan_by_resource(tmp_path, self.CHECK_ID)
+        assert results == {"aws_ecs_task_definition.missing_containers": CheckResult.FAILED}
 
     def test_task_inside_module_passes(self):
         results = _scan_by_resource(RESOURCES_DIR / "module", self.CHECK_ID)

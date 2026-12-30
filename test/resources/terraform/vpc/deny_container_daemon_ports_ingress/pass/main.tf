@@ -44,3 +44,19 @@ resource "aws_vpc_security_group_ingress_rule" "pass_boundary_slash_8" {
   to_port           = 6443
   ip_protocol       = "tcp"
 }
+
+# Passes: modern SG ingress rule referencing another security group with no public CIDR
+resource "aws_vpc_security_group_ingress_rule" "pass_v2_referenced_sg" {
+  security_group_id            = "sg-0123456789abcdef0"
+  referenced_security_group_id = "sg-fedcba9876543210f"
+  from_port                    = 10250
+  to_port                      = 10250
+  ip_protocol                  = "tcp"
+}
+
+# Passes: all-protocol (-1) ingress rule restricted to private RFC1918 /8 CIDR
+resource "aws_vpc_security_group_ingress_rule" "pass_v2_all_protocols_private" {
+  security_group_id = "sg-0123456789abcdef0"
+  cidr_ipv4         = "10.0.0.0/8"
+  ip_protocol       = "-1"
+}

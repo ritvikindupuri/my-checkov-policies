@@ -3,9 +3,11 @@
 # Built-in Checkov CKV_AWS_334 checks container.get("privilege") instead of "privileged", causing
 # privileged = true ECS containers to silently pass, while host network mode is uncovered.
 #
-# Note on unresolved dynamic variables:
-# In Checkov's directory runner (HCL), if network_mode or container_definitions uses var.something
-# without defaults, Checkov evaluates dynamic expressions as unresolved.
+# Note on unresolved variables and resource references:
+# In Checkov's directory runner (HCL), unresolved var.* values on network_mode or inside
+# container_definitions (such as privileged = var.is_privileged), as well as resource attribute
+# references inside container_definitions, cannot be evaluated statically and silently drop the
+# resource from the scan report rather than flagging it.
 # Run Checkov against the compiled Terraform execution plan (tfplan.json) when using variables.
 metadata:
   name: "Ensure ECS task definitions do not run privileged containers or use host network mode"

@@ -37,3 +37,39 @@ resource "aws_ecs_task_definition" "fail_mixed_containers" {
     }
   ])
 }
+
+# Fails: truncated SHA256 digest (fewer than 64 hex chars)
+resource "aws_ecs_task_definition" "fail_short_digest" {
+  family = "noncompliant-short-digest"
+
+  container_definitions = jsonencode([
+    {
+      name  = "app"
+      image = "123456789012.dkr.ecr.us-east-1.amazonaws.com/app@sha256:0123456789abcdef"
+    }
+  ])
+}
+
+# Fails: uppercase hex digest (OCI image digest spec requires lowercase [0-9a-f]{64})
+resource "aws_ecs_task_definition" "fail_uppercase_digest" {
+  family = "noncompliant-uppercase-digest"
+
+  container_definitions = jsonencode([
+    {
+      name  = "app"
+      image = "123456789012.dkr.ecr.us-east-1.amazonaws.com/app@sha256:0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"
+    }
+  ])
+}
+
+# Fails: digest missing image/repository name prefix before @sha256
+resource "aws_ecs_task_definition" "fail_missing_repo_digest" {
+  family = "noncompliant-missing-repo-digest"
+
+  container_definitions = jsonencode([
+    {
+      name  = "app"
+      image = "@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+  ])
+}

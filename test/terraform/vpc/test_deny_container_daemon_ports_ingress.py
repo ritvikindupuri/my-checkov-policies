@@ -36,16 +36,18 @@ class TestDenyContainerDaemonPortsIngress:
 
     def test_compliant_ingress_rules_pass(self):
         results = _scan_by_resource(RESOURCES_DIR / "pass", self.CHECK_ID)
-        assert len(results) == 5
+        assert len(results) == 7
         assert results["aws_vpc_security_group_ingress_rule.pass_public_https"] == CheckResult.PASSED
         assert results["aws_vpc_security_group_ingress_rule.pass_private_docker_tls"] == CheckResult.PASSED
         assert results["aws_security_group_rule.pass_source_sg_kubelet"] == CheckResult.PASSED
         assert results["aws_security_group_rule.pass_egress_rule"] == CheckResult.PASSED
         assert results["aws_vpc_security_group_ingress_rule.pass_boundary_slash_8"] == CheckResult.PASSED
+        assert results["aws_vpc_security_group_ingress_rule.pass_v2_referenced_sg"] == CheckResult.PASSED
+        assert results["aws_vpc_security_group_ingress_rule.pass_v2_all_protocols_private"] == CheckResult.PASSED
 
     def test_non_compliant_ingress_rules_fail(self):
         results = _scan_by_resource(RESOURCES_DIR / "fail", self.CHECK_ID)
-        assert len(results) == 7
+        assert len(results) == 10
         assert CheckResult.PASSED not in results.values()
         assert results["aws_vpc_security_group_ingress_rule.fail_docker_2375"] == CheckResult.FAILED
         assert results["aws_vpc_security_group_ingress_rule.fail_ipv6_kubelet_10250"] == CheckResult.FAILED
@@ -54,19 +56,24 @@ class TestDenyContainerDaemonPortsIngress:
         assert results["aws_vpc_security_group_ingress_rule.fail_boundary_slash_7"] == CheckResult.FAILED
         assert results["aws_security_group_rule.fail_sgr_split_cidr"] == CheckResult.FAILED
         assert results["aws_security_group_rule.fail_sgr_all_protocols"] == CheckResult.FAILED
+        assert results["aws_security_group_rule.fail_sgr_protocol_all"] == CheckResult.FAILED
+        assert results["aws_vpc_security_group_ingress_rule.fail_v2_all_protocols"] == CheckResult.FAILED
+        assert results["aws_security_group_rule.fail_sgr_ipv6_public"] == CheckResult.FAILED
 
     def test_compliant_ingress_rules_pass_plan(self):
         results = _scan_plan_by_resource(RESOURCES_DIR / "pass" / "tfplan.json", self.CHECK_ID)
-        assert len(results) == 5
+        assert len(results) == 7
         assert results["aws_vpc_security_group_ingress_rule.pass_public_https"] == CheckResult.PASSED
         assert results["aws_vpc_security_group_ingress_rule.pass_private_docker_tls"] == CheckResult.PASSED
         assert results["aws_security_group_rule.pass_source_sg_kubelet"] == CheckResult.PASSED
         assert results["aws_security_group_rule.pass_egress_rule"] == CheckResult.PASSED
         assert results["aws_vpc_security_group_ingress_rule.pass_boundary_slash_8"] == CheckResult.PASSED
+        assert results["aws_vpc_security_group_ingress_rule.pass_v2_referenced_sg"] == CheckResult.PASSED
+        assert results["aws_vpc_security_group_ingress_rule.pass_v2_all_protocols_private"] == CheckResult.PASSED
 
     def test_non_compliant_ingress_rules_fail_plan(self):
         results = _scan_plan_by_resource(RESOURCES_DIR / "fail" / "tfplan.json", self.CHECK_ID)
-        assert len(results) == 7
+        assert len(results) == 10
         assert CheckResult.PASSED not in results.values()
         assert results["aws_vpc_security_group_ingress_rule.fail_docker_2375"] == CheckResult.FAILED
         assert results["aws_vpc_security_group_ingress_rule.fail_ipv6_kubelet_10250"] == CheckResult.FAILED
@@ -75,6 +82,9 @@ class TestDenyContainerDaemonPortsIngress:
         assert results["aws_vpc_security_group_ingress_rule.fail_boundary_slash_7"] == CheckResult.FAILED
         assert results["aws_security_group_rule.fail_sgr_split_cidr"] == CheckResult.FAILED
         assert results["aws_security_group_rule.fail_sgr_all_protocols"] == CheckResult.FAILED
+        assert results["aws_security_group_rule.fail_sgr_protocol_all"] == CheckResult.FAILED
+        assert results["aws_vpc_security_group_ingress_rule.fail_v2_all_protocols"] == CheckResult.FAILED
+        assert results["aws_security_group_rule.fail_sgr_ipv6_public"] == CheckResult.FAILED
 
     def test_rule_inside_module_passes(self):
         results = _scan_by_resource(RESOURCES_DIR / "module", self.CHECK_ID)

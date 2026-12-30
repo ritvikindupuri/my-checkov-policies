@@ -63,3 +63,33 @@ resource "aws_security_group_rule" "fail_sgr_all_protocols" {
   to_port           = 0
   protocol          = "-1"
 }
+
+# Fails: protocol = "all" (HCL alias for -1) with from_port/to_port = 0 exposed to 0.0.0.0/0
+resource "aws_security_group_rule" "fail_sgr_protocol_all" {
+  security_group_id = "sg-0123456789abcdef0"
+  type              = "ingress"
+  cidr_blocks       = ["0.0.0.0/0"]
+  from_port         = 0
+  to_port           = 0
+  protocol          = "all"
+}
+
+# Fails: modern SG ingress rule with ip_protocol = "-1" exposed to 0.0.0.0/0
+resource "aws_vpc_security_group_ingress_rule" "fail_v2_all_protocols" {
+  security_group_id = "sg-0123456789abcdef0"
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "-1"
+  from_port         = -1
+  to_port           = -1
+}
+
+# Fails: legacy SG rule allowing IPv6 ::/0 alongside private IPv4 CIDR on K8s API port 6443
+resource "aws_security_group_rule" "fail_sgr_ipv6_public" {
+  security_group_id = "sg-0123456789abcdef0"
+  type              = "ingress"
+  cidr_blocks       = ["10.0.0.0/8"]
+  ipv6_cidr_blocks  = ["::/0"]
+  from_port         = 6443
+  to_port           = 6443
+  protocol          = "tcp"
+}
