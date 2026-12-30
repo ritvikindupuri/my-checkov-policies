@@ -1,0 +1,54 @@
+# Intentionally requires metadata_options.http_endpoint = "disabled", OR both
+# metadata_options.http_tokens = "required" and metadata_options.http_put_response_hop_limit = 1.
+# An omitted http_put_response_hop_limit fails by design even when http_tokens = "required"
+# because account-level IMDS defaults can set hop limit >= 2; the hop limit must be explicit.
+# Unlike built-in CKV_AWS_341 (which skips aws_instance and passes omitted blocks on launch templates)
+# and CKV_AWS_79 (which ignores hop limit), this rule protects container hosts and EC2 compute
+# resources against SSRF and container-bridge credential harvesting from 169.254.169.254.
+#
+# Known limitation on unresolved variables and referenced launch templates:
+# In Checkov's directory runner (HCL), if metadata_options fields use var.something without
+# a default value or tfvars supplied, Checkov cannot resolve the expression and silently drops
+# the resource from the scan report rather than flagging it. Similarly, an aws_instance that
+# inherits metadata_options from a referenced launch_template has no inline metadata_options
+# block and will fail separately in HCL scans while the launch template passes.
+# Run Checkov against the compiled Terraform execution plan (tfplan.json) when using dynamic
+# variables or launch templates (or skip/suppress the instance check when delegated to a LT).
+metadata:
+  name: "Ensure EC2 compute resources enforce IMDSv2 with explicit hop limit 1 or disable IMDS"
+  id: "CKV_XM_AWS_EC2_6"
+  category: "GENERAL_SECURITY"
+  severity: "HIGH"
+  guideline: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-options.html"
+scope:
+  provider: terraform
+definition:
+  or:
+    - cond_type: attribute
+      resource_types:
+        - aws_instance
+        - aws_spot_instance_request
+        - aws_launch_template
+        - aws_launch_configuration
+      attribute: metadata_options.http_endpoint
+      operator: equals
+      value: "disabled"
+    - and:
+        - cond_type: attribute
+          resource_types:
+            - aws_instance
+            - aws_spot_instance_request
+            - aws_launch_template
+            - aws_launch_configuration
+          attribute: metadata_options.http_tokens
+          operator: equals
+          value: "required"
+        - cond_type: attribute
+          resource_types:
+            - aws_instance
+            - aws_spot_instance_request
+            - aws_launch_template
+            - aws_launch_configuration
+          attribute: metadata_options.http_put_response_hop_limit
+          operator: equals
+          value: 1
